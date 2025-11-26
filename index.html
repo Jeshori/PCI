@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Bloqueo Simulado + Mini Juego</title>
+<style>
+    body {
+        margin: 0;
+        background: black;
+        color: white;
+        font-family: Arial, sans-serif;
+        text-align: center;
+        overflow: hidden;
+    }
+
+    /* Texto rojo parpadeante */
+    #scanningText {
+        font-size: 22px;
+        margin-top: 30px;
+        font-weight: bold;
+        color: red;
+        animation: blink 0.8s infinite alternate;
+    }
+
+    @keyframes blink {
+        from { opacity: 1; }
+        to { opacity: 0.2; }
+    }
+
+    /* Imagen glitch */
+    #glitch {
+        width: 230px;
+        margin-top: 40px;
+        animation: glitchMove 0.25s infinite alternate;
+    }
+
+    @keyframes glitchMove {
+        0% { transform: translate(2px, -2px); }
+        100% { transform: translate(-2px, 2px); }
+    }
+
+    /* Opciones */
+    .option {
+        background: #222;
+        padding: 15px;
+        margin: 10px auto;
+        width: 80%;
+        border-radius: 10px;
+        font-size: 18px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .option:hover {
+        background: #333;
+    }
+
+    .hidden { display: none; }
+</style>
+</head>
+
+<script>
+    function startFakeScan() {
+        if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 500]);
+
+        setTimeout(() => {
+            document.getElementById("scanScreen").style.display = "none";
+            document.getElementById("level1").style.display = "block";
+        }, 5000);
+    }
+
+    function nextLevel(current, next) {
+        document.getElementById(current).style.display = "none";
+        document.getElementById(next).style.display = "block";
+    }
+
+    function wrongAnswer(element) {
+        element.style.background = "#551111";
+        if (navigator.vibrate) navigator.vibrate(300);
+        setTimeout(() => {
+            element.style.background = "#222";
+        }, 500);
+    }
+</script>
+
+<body onload="startFakeScan()">
+
+<!-- Bloqueo simulado -->
+<div id="scanScreen">
+    <img id="glitch" src="https://i.imgur.com/O1Y1QFj.gif">
+    <div id="scanningText">RECOLECTANDO INFORMACIÓN DEL DISPOSITIVO…</div>
+</div>
+
+<!-- NIVEL 1 -->
+<div id="level1" class="hidden">
+    <h2>Nivel 1: ¿Qué es lo primero que debes revisar?</h2>
+
+    <div class="option" onclick="nextLevel('level1','level2')">
+        ✔ Que el QR proviene de una fuente confiable
+    </div>
+
+    <div class="option" onclick="wrongAnswer(this)">
+        ❌ Escanearlo sin pensarlo
+    </div>
+
+    <div class="option" onclick="wrongAnswer(this)">
+        ❌ Que tenga colores bonitos
+    </div>
+</div>
+
+<!-- NIVEL 2 -->
+<div id="level2" class="hidden">
+    <h2>Nivel 2: ¿Cuál QR parece inseguro?</h2>
+    <p>(Cuidado con los QR pegados encima)</p>
+
+    <img src="https://i.imgur.com/35Ul9Or.png" width="200" onclick="wrongAnswer(this.parentNode)">
+    <p>QR original seguro</p>
+
+    <img src="https://i.imgur.com/mVZP7qP.png" width="200" onclick="nextLevel('level2','level3')">
+    <p>QR sospechoso sobrepuesto</p>
+</div>
+
+<!-- NIVEL 3 -->
+<div id="level3" class="hidden">
+    <h2>Nivel 3: Caso real</h2>
+    <p>Estás en un restaurante y hay un QR pegado con cinta sobre el menú.</p>
+    <p>¿Qué harías?</p>
+
+    <div class="option" onclick="wrongAnswer(this)">
+        Escanearlo de inmediato
+    </div>
+
+    <div class="option" onclick="nextLevel('level3','final')">
+        Revisar que no esté pegado y preguntar al personal
+    </div>
+
+    <div class="option" onclick="wrongAnswer(this)">
+        Tomarle foto y abrirlo luego
+    </div>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="hidden">
+    <h2 style="color:lightgreen;">¡Has completado el mini-juego!</h2>
+    <p>Ahora ya sabes identificar un QR seguro.</p>
+</div>
+
+</body>
+</html>
